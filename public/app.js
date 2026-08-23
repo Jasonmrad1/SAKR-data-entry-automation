@@ -108,31 +108,104 @@ function clearUploadedImage(e) {
   document.getElementById('previewContainer').classList.add('hidden');
 }
 
+let currentInputMode = 'image'; // 'image' or 'text'
+
+// Toggle between Image Upload Mode and Identifier / Search Mode
+function switchInputMode(mode) {
+  currentInputMode = mode;
+  const tabImage = document.getElementById('tabModeImage');
+  const tabText = document.getElementById('tabModeText');
+  const viewImage = document.getElementById('viewImageMode');
+  const viewText = document.getElementById('viewTextMode');
+
+  if (mode === 'image') {
+    viewImage.classList.remove('hidden');
+    viewText.classList.add('hidden');
+    tabImage.className = "flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-black transition-all bg-white text-sakr-black shadow-sm border border-sakr-border";
+    tabText.className = "flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-black transition-all text-sakr-gray hover:text-sakr-black";
+  } else {
+    viewImage.classList.add('hidden');
+    viewText.classList.remove('hidden');
+    tabText.className = "flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-black transition-all bg-white text-sakr-black shadow-sm border border-sakr-border";
+    tabImage.className = "flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-black transition-all text-sakr-gray hover:text-sakr-black";
+    
+    // Focus search input automatically
+    setTimeout(() => {
+      const input = document.getElementById('textSearchInput');
+      if (input) input.focus();
+    }, 50);
+  }
+
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+}
+
+// Quick Brand Selector Chip Click
+function selectBrandChip(brandName) {
+  const searchInput = document.getElementById('textSearchInput');
+  if (!searchInput) return;
+  const currentVal = searchInput.value.trim();
+  if (currentVal.toLowerCase().startsWith(brandName.trim().toLowerCase())) {
+    searchInput.focus();
+    return;
+  }
+  searchInput.value = `${brandName}${currentVal}`.trim() + ' ';
+  searchInput.focus();
+}
+
 // Main AI Extraction Execution
 async function startProductAnalysis() {
   const apiKey = getStoredApiKey();
-  const promptContext = document.getElementById('promptContext').value;
-  const modelName = document.getElementById('geminiModel').value;
+  const modelName = document.getElementById('geminiModel') ? document.getElementById('geminiModel').value : 'gemini-3.6-flash';
 
-  // If no image and no prompt, notify user
-  if (!currentUploadedImage.previewUrl && !promptContext.trim()) {
-    showToast('Please upload a product photo or type a model name/hint.', 'warning');
-    return;
+  let promptText = '';
+  let imageBase64 = null;
+  let imageMimeType = null;
+
+  if (currentInputMode === 'text') {
+    const searchIdentifier = document.getElementById('textSearchInput').value.trim();
+    const extraNotes = document.getElementById('textExtraNotes').value.trim();
+
+    if (!searchIdentifier) {
+      showToast('Please enter a product name, model number, or brand to search.', 'warning');
+      document.getElementById('textSearchInput').focus();
+      return;
+    }
+
+    promptText = `Product Identifier / Search: "${searchIdentifier}". ${extraNotes ? 'Additional notes / variant specs: ' + extraNotes : ''}`.trim();
+    imageBase64 = null;
+    imageMimeType = null;
+  } else {
+    // Image Mode
+    const promptContext = document.getElementById('promptContext').value.trim();
+    if (!currentUploadedImage.previewUrl && !promptContext) {
+      showToast('Please upload a product photo or type a model name/hint.', 'warning');
+      return;
+    }
+    promptText = promptContext;
+    imageBase64 = currentUploadedImage.base64;
+    imageMimeType = currentUploadedImage.mimeType;
   }
 
   setLoadingState(true);
 
   try {
-    document.getElementById('loadingStatusText').innerText = `Connecting to ${modelName} & extracting specifications...`;
+    const statusMsg = currentInputMode === 'text'
+      ? `Querying AI technical database for specs & attributes...`
+      : `Connecting to ${modelName} & extracting specifications...`;
+    document.getElementById('loadingStatusText').innerText = statusMsg;
 
+    const serperKey = localStorage.getItem('sakr_serper_key');
     const response = await fetch('/api/analyze-product', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         apiKey: apiKey ? apiKey.trim() : undefined,
-        imageBase64: currentUploadedImage.base64,
-        imageMimeType: currentUploadedImage.mimeType,
-        promptText: promptContext,
+        serperApiKey: serperKey ? serperKey.trim() : undefined,
+        imageBase64: imageBase64,
+        imageMimeType: imageMimeType,
+        promptText: promptText,
         modelName: modelName
       })
     });
@@ -152,7 +225,7 @@ async function startProductAnalysis() {
         `Tokens: ${usage.totalTokens.toLocaleString()} • Cost: $${usage.estimatedCostUSD.toFixed(5)}`;
     }
 
-    // Fetch official images via search
+    // Fetch official studio images via search
     document.getElementById('loadingStatusText').innerText = "Fetching candidate high-res studio photos...";
     await fetchCandidateStudioPhotos(currentProduct);
 
@@ -167,7 +240,7 @@ async function startProductAnalysis() {
   } catch (err) {
     setLoadingState(false);
     console.error('Analysis failed:', err);
-    showToast(err.message || 'Analysis failed. Please check image or try again.', 'error');
+    showToast(err.message || 'Analysis failed. Please check input or try again.', 'error');
   }
 }
 
@@ -384,7 +457,32 @@ function updateSelectedImageCount() {
   document.getElementById('selectedImageCount').innerText = `${selectedImageUrls.length} selected`;
 }
 
-// Switch Full Description Tabs (Preview vs HTML)
+// Live Visual Editor Synchronization & Formatting
+function syncEditorFromVisual() {
+  const visual = document.getElementById('tabDescPreview');
+  const htmlInput = document.getElementById('fieldFullDescriptionHtml');
+  if (visual && htmlInput) {
+    htmlInput.value = visual.innerHTML;
+  }
+}
+
+function syncEditorFromHtml() {
+  const visual = document.getElementById('tabDescPreview');
+  const htmlInput = document.getElementById('fieldFullDescriptionHtml');
+  if (visual && htmlInput) {
+    visual.innerHTML = htmlInput.value;
+  }
+}
+
+function formatEditor(command, value = null) {
+  const editor = document.getElementById('tabDescPreview');
+  if (!editor) return;
+  editor.focus();
+  document.execCommand(command, false, value);
+  syncEditorFromVisual();
+}
+
+// Switch Full Description Tabs (Visual Editor vs HTML Code)
 function switchDescTab(tab) {
   const previewTab = document.getElementById('tabDescPreview');
   const htmlTab = document.getElementById('tabDescHtml');
@@ -392,13 +490,13 @@ function switchDescTab(tab) {
   const htmlBtn = document.getElementById('tabDescHtmlBtn');
 
   if (tab === 'preview') {
-    const htmlContent = document.getElementById('fieldFullDescriptionHtml').value;
-    previewTab.innerHTML = htmlContent;
+    previewTab.innerHTML = document.getElementById('fieldFullDescriptionHtml').value;
     previewTab.classList.remove('hidden');
     htmlTab.classList.add('hidden');
     previewBtn.className = "text-xs px-3 py-1 font-bold rounded-lg bg-sakr-red text-white";
     htmlBtn.className = "text-xs px-3 py-1 font-bold rounded-lg text-sakr-gray hover:bg-zinc-100";
   } else {
+    document.getElementById('fieldFullDescriptionHtml').value = previewTab.innerHTML;
     previewTab.classList.add('hidden');
     htmlTab.classList.remove('hidden');
     htmlBtn.className = "text-xs px-3 py-1 font-bold rounded-lg bg-sakr-red text-white";
@@ -408,12 +506,17 @@ function switchDescTab(tab) {
 
 // Collect current form data into clean product object
 function getFormData() {
+  syncEditorFromVisual();
   const keys = Array.from(document.querySelectorAll('.spec-key')).map(i => i.value.trim());
   const vals = Array.from(document.querySelectorAll('.spec-val')).map(i => i.value.trim());
   const specsMap = {};
   keys.forEach((k, idx) => {
     if (k) specsMap[k] = vals[idx] || '';
   });
+
+  const fullHtmlContent = document.getElementById('fieldFullDescriptionHtml') 
+    ? document.getElementById('fieldFullDescriptionHtml').value.trim() 
+    : '';
 
   return {
     brand: document.getElementById('fieldBrand').value.trim(),
@@ -428,7 +531,7 @@ function getFormData() {
     categories: document.getElementById('fieldCategories').value.split(',').map(s => s.trim()).filter(Boolean),
     tags: document.getElementById('fieldTags').value.split(',').map(s => s.trim()).filter(Boolean),
     short_description: document.getElementById('fieldShortDescription').value.trim(),
-    full_description_html: document.getElementById('fieldFullDescriptionHtml').value.trim(),
+    full_description_html: fullHtmlContent,
     technical_specifications: specsMap,
     selected_images: selectedImageUrls
   };
