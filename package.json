@@ -1,0 +1,14 @@
+{
+  "name": "sakr-ai-product-entry",
+  "version": "1.0.0",
+  "description": "SAKR AI-Powered Product Data Entry System for WordPress & WooCommerce",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": ["gemini", "woocommerce", "product-entry", "sakr", "ai", "multimodal"],
+  "author": "SAKR AI Systems",
+  "license": "MIT"
+}

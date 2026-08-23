@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAKR Building Materials • AI Product Cataloging & WooCommerce Studio</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            sakr: {
+              red: '#dc2626',
+              redDark: '#b91c1c',
+              redHover: '#ef4444',
+              redLight: '#fef2f2',
+              black: '#09090b',
+              charcoal: '#18181b',
+              slate: '#27272a',
+              gray: '#71717a',
+              border: '#e4e4e7',
+              bgLight: '#fcfcfd'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="icon" type="image/webp" href="/sakr.webp">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-sakr-bgLight text-sakr-black min-h-screen flex flex-col antialiased selection:bg-sakr-red selection:text-white">
+
+  <!-- SAKR Top Navigation Bar (White, Red, Black Theme) -->
+  <header class="bg-white border-b border-sakr-border sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-2.5 flex items-center justify-between">
+      
+      <!-- SAKR Logo & Brand Title -->
+      <div class="flex items-center space-x-3.5">
+        <a href="/" class="flex items-center space-x-3">
+          <img src="/sakr.webp" alt="SAKR Building Materials" class="h-10 sm:h-12 w-auto object-contain">
+        </a>
+        <div class="border-l border-sakr-border pl-3 hidden sm:block">
+          <div class="flex items-center space-x-2">
+            <span class="font-black text-base text-sakr-black tracking-tight uppercase">SAKR <span class="text-sakr-red">BUILDING MATERIALS</span></span>
+            <span class="bg-sakr-red text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider shadow-sm">AI STUDIO</span>
+          </div>
+          <p class="text-xs text-sakr-gray font-medium">Automated Product Cataloging & WooCommerce Sync Engine</p>
+        </div>
+      </div>
+
+      <!-- Header Action Items -->
+      <div class="flex items-center space-x-3">
+        <!-- Live Cost Tracker Pill -->
+        <button onclick="openCostCalculator()" class="hidden md:flex items-center space-x-2 bg-white border border-sakr-border hover:border-sakr-red text-sakr-black text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-sm">
+          <i data-lucide="calculator" class="w-4 h-4 text-sakr-red"></i>
+          <span>Bill Estimator ($0.30/200 items)</span>
+        </button>
+
+        <!-- WooCommerce Status Indicator -->
+        <div id="wcStatusPill" class="hidden sm:flex items-center space-x-2 px-3.5 py-2 bg-zinc-100 border border-sakr-border rounded-xl text-xs font-semibold text-sakr-slate">
+          <span id="wcStatusDot" class="w-2.5 h-2.5 rounded-full bg-zinc-400"></span>
+          <span id="wcStatusText">WooCommerce: Standby</span>
+        </div>
+
+        <!-- Settings Button -->
+        <button onclick="openSettingsModal()" class="flex items-center space-x-2 bg-sakr-black hover:bg-sakr-charcoal text-white text-xs font-bold px-4 py-2 rounded-xl transition border border-sakr-slate shadow-sm">
+          <i data-lucide="settings" class="w-4 h-4 text-sakr-red"></i>
+          <span>API & Store Keys</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+    
+    <!-- Hero Banner -->
+    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-sakr-border pb-6">
+      <div>
+        <div class="flex items-center space-x-2 mb-1">
+          <span class="w-2 h-2 rounded-full bg-sakr-red"></span>
+          <span class="text-xs font-extrabold uppercase tracking-widest text-sakr-red">Industrial AI Ingestion</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-sakr-black tracking-tight">AI Product Data Extractor</h1>
+        <p class="text-xs sm:text-sm text-sakr-gray mt-1">Upload hardware photos, rating plates, or box labels to extract precision technical specs, SEO copy, and studio photos for WooCommerce.</p>
+      </div>
+
+      <!-- Live Active Status Badge -->
+      <div class="flex items-center space-x-2 bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl text-emerald-800 text-xs font-bold shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="headerEngineBadge">Gemini 3.6 Flash Active</span>
+      </div>
+    </div>
+
+    <!-- Step 1: Upload & Generation Section -->
+    <section class="sakr-card rounded-2xl p-6 mb-8 border border-sakr-border shadow-sm bg-white">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left: Upload Box -->
+        <div class="lg:col-span-7">
+          <label class="block text-xs font-black uppercase tracking-wider text-sakr-black mb-2 flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-sakr-red text-white text-[11px] font-black flex items-center justify-center">1</span>
+            Upload Product Image, Nameplate, or Packaging
+          </label>
+          
+          <div id="dropzone" class="relative border-2 border-dashed border-sakr-border hover:border-sakr-red bg-zinc-50 hover:bg-red-50/20 rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center min-h-[230px]">
+            <input type="file" id="imageInput" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full z-10">
+            
+            <div id="uploadPlaceholder" class="flex flex-col items-center space-y-3 pointer-events-none">
+              <div class="relative w-16 h-16 rounded-2xl bg-gradient-to-b from-white to-red-50 border border-red-100 shadow-md flex items-center justify-center transition-transform">
+                <div class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-sakr-red text-white flex items-center justify-center shadow-sm">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                  </svg>
+                </div>
+                <svg class="w-8 h-8 text-sakr-red" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="4" ry="4"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </div>
+              <div class="text-center">
+                <p class="text-sm font-black text-sakr-black tracking-tight">Click or Drag & Drop Product Image</p>
+                <p class="text-xs text-sakr-gray mt-0.5">Supports JPG, PNG, WEBP • Direct Clipboard Paste (<kbd class="px-1.5 py-0.5 bg-zinc-200 rounded font-mono text-[10px] font-bold">Ctrl+V</kbd>)</p>
+              </div>
+            </div>
+
+            <!-- Image Preview Box -->
+            <div id="previewContainer" class="hidden relative w-full h-full flex flex-col items-center">
+              <img id="imagePreview" src="" alt="Preview" class="max-h-48 rounded-xl shadow-sm object-contain border border-sakr-border bg-white">
+              <button onclick="clearUploadedImage(event)" class="mt-2 text-xs font-bold text-sakr-red hover:text-sakr-redDark flex items-center gap-1 z-20">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove photo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Prompt context & Model Selection -->
+        <div class="lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div>
+            <label class="block text-xs font-black uppercase tracking-wider text-sakr-black mb-2 flex items-center gap-1.5">
+              <span class="w-5 h-5 rounded-full bg-sakr-black text-white text-[11px] font-black flex items-center justify-center">2</span>
+              Optional Model Hint or Special Instructions
+            </label>
+            <textarea id="promptContext" rows="4" placeholder="e.g. Stainless steel plaster smoothing trowel 400mm with soft grip handle..." class="w-full text-xs text-sakr-black p-3.5 rounded-xl border border-sakr-border focus:ring-2 focus:ring-sakr-red focus:border-transparent transition resize-none bg-zinc-50"></textarea>
+            
+            <div class="mt-3 flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <label class="text-xs text-sakr-gray font-bold">AI Engine:</label>
+                <select id="geminiModel" onchange="onModelChange()" class="text-xs bg-white border border-sakr-border rounded-lg px-2.5 py-1.5 font-bold text-sakr-black focus:ring-1 focus:ring-sakr-red">
+                  <option value="gemini-3.6-flash">Gemini 3.6 Flash (Recommended - Best OCR & Speed)</option>
+                  <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+                  <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Analyze Action Button -->
+          <button id="btnAnalyze" onclick="startProductAnalysis()" class="w-full py-4 btn-sakr-red font-black text-sm rounded-xl transition flex items-center justify-center space-x-2 uppercase tracking-wide">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span id="btnAnalyzeText">Run SAKR AI Extraction Pipeline</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Loading State Indicator -->
+    <div id="loadingIndicator" class="hidden bg-white border-2 border-sakr-red rounded-2xl p-8 shadow-xl text-center mb-8 sakr-glow-red">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-sakr-red text-white mb-4 animate-bounce shadow-md">
+        <i data-lucide="cpu" class="w-8 h-8"></i>
+      </div>
+      <h3 class="text-lg font-black text-sakr-black uppercase tracking-tight">Gemini AI is Analyzing Product...</h3>
+      <p class="text-xs text-sakr-gray max-w-md mx-auto mt-1" id="loadingStatusText">
+        Performing OCR on rating plate, synthesizing technical parameters, and querying official high-resolution studio photos...
+      </p>
+      <div class="w-64 h-2 bg-zinc-100 rounded-full mx-auto mt-4 overflow-hidden border border-sakr-border">
+        <div class="h-full bg-sakr-red rounded-full animate-pulse w-3/4"></div>
+      </div>
+    </div>
+
+    <!-- Step 2: Interactive Review, Approval & Sync Studio -->
+    <section id="reviewStudio" class="hidden space-y-6">
+      
+      <!-- Studio Header & Action Banner (Black with SAKR Red Accents) -->
+      <div class="sakr-card-dark rounded-2xl p-6 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center space-x-2.5">
+            <span class="bg-sakr-red text-white text-xs font-black px-3 py-0.5 rounded-full flex items-center gap-1 uppercase tracking-wider">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> SAKR Verified
+            </span>
+            <span id="apiUsageBadge" class="bg-zinc-800 text-zinc-300 border border-zinc-700 text-xs font-mono px-2.5 py-0.5 rounded-full">
+              Tokens: 1,840 • Est. Cost: $0.00042
+            </span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black mt-2 tracking-tight" id="studioHeaderTitle">Product Review & Approval Studio</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Review extracted technical attributes, select studio photos, and sync directly to WooCommerce.</p>
+        </div>
+
+        <!-- Sync Actions Group -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportJSON()" class="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-bold rounded-xl border border-zinc-700 text-white transition flex items-center gap-1.5">
+            <i data-lucide="code" class="w-3.5 h-3.5 text-sakr-red"></i> JSON
+          </button>
+          <button onclick="exportCSV()" class="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-xs font-bold rounded-xl border border-zinc-700 text-white transition flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-sakr-red"></i> WP CSV
+          </button>
+          <button onclick="publishToWooCommerce('draft')" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs rounded-xl border border-zinc-600 transition flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="file-edit" class="w-3.5 h-3.5"></i> Save WC Draft
+          </button>
+          <button onclick="publishToWooCommerce('publish')" class="px-5 py-2 btn-sakr-red text-white font-black text-xs rounded-xl transition flex items-center gap-1.5 uppercase tracking-wide">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i> Publish Live
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Form Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left Column: Visual Assets & Catalog Identification -->
+        <div class="lg:col-span-4 space-y-6">
+          
+          <!-- Selected Photos for Product -->
+          <div class="bg-white rounded-2xl border border-sakr-border shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-black uppercase tracking-wider text-sakr-black flex items-center gap-1.5">
+                <i data-lucide="image" class="w-4 h-4 text-sakr-red"></i> Product Photos
+              </h3>
+              <span class="text-[11px] font-bold text-sakr-red" id="selectedImageCount">1 selected</span>
+            </div>
+
+            <!-- Featured Image Preview -->
+            <div class="w-full h-56 bg-zinc-50 rounded-xl border border-sakr-border overflow-hidden flex items-center justify-center p-3 relative group mb-3">
+              <img id="primaryImagePreview" src="" alt="Featured" class="max-h-full max-w-full object-contain">
+              <div class="absolute bottom-2 left-2 bg-sakr-black/90 backdrop-blur-sm text-white text-[10px] font-black px-2 py-0.5 rounded border border-zinc-700 uppercase">
+                Primary Featured Image
+              </div>
+            </div>
+
+            <!-- Candidate Studio Photos Gallery -->
+            <div>
+              <label class="block text-[11px] font-bold text-sakr-black mb-1.5 uppercase">Candidate Studio Photos (Click to toggle):</label>
+              <div id="candidateImagesGrid" class="grid grid-cols-3 gap-2 max-h-48 overflow-y-auto p-1 bg-zinc-50 rounded-xl border border-sakr-border">
+                <!-- Injected dynamically -->
+              </div>
+            </div>
+
+            <!-- Custom Image URL Input -->
+            <div class="mt-3 pt-3 border-t border-sakr-border flex gap-2">
+              <input type="text" id="customImageUrl" placeholder="Add custom image URL..." class="flex-1 text-xs px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50">
+              <button onclick="addCustomImage()" class="px-3 py-2 bg-sakr-black hover:bg-sakr-charcoal text-xs font-bold text-white rounded-xl transition">
+                Add
+              </button>
+            </div>
+          </div>
+
+          <!-- Brand, Model & SKU Card -->
+          <div class="bg-white rounded-2xl border border-sakr-border shadow-sm p-5 space-y-4">
+            <h3 class="text-xs font-black uppercase tracking-wider text-sakr-black flex items-center gap-1.5">
+              <i data-lucide="tag" class="w-4 h-4 text-sakr-red"></i> Catalog Metadata
+            </h3>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">Brand</label>
+                <input type="text" id="fieldBrand" class="w-full text-xs font-bold px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">Model Number</label>
+                <input type="text" id="fieldModel" class="w-full text-xs font-bold px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">SKU (SAKR Code)</label>
+                <input type="text" id="fieldSku" class="w-full text-xs font-mono font-bold px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50 text-sakr-red">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">Price ($) <span class="text-zinc-400 font-normal">(SAKR Team)</span></label>
+                <input type="text" id="fieldPrice" placeholder="Optional / Set in WC" class="w-full text-xs font-bold px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50">
+              </div>
+            </div>
+
+            <!-- Categories -->
+            <div>
+              <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">Categories (WooCommerce Hierarchy)</label>
+              <input type="text" id="fieldCategories" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50" placeholder="Power Tools, Cordless Drills">
+            </div>
+
+            <!-- Tags -->
+            <div>
+              <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">Tags (Search Keywords)</label>
+              <input type="text" id="fieldTags" class="w-full text-xs font-semibold px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50" placeholder="Bosch, 18V, Brushless">
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Product Content & Technical Specifications -->
+        <div class="lg:col-span-8 space-y-6">
+          
+          <!-- Title & Descriptions Card -->
+          <div class="bg-white rounded-2xl border border-sakr-border shadow-sm p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-black uppercase tracking-wider text-sakr-black mb-1.5">Product Title</label>
+              <input type="text" id="fieldTitle" class="w-full text-sm font-extrabold text-sakr-black px-4 py-3 rounded-xl border border-sakr-border focus:ring-2 focus:ring-sakr-red bg-zinc-50">
+            </div>
+
+            <div>
+              <label class="block text-xs font-black uppercase tracking-wider text-sakr-black mb-1.5">Short Description</label>
+              <textarea id="fieldShortDescription" rows="2" class="w-full text-xs text-sakr-black px-4 py-2.5 rounded-xl border border-sakr-border focus:ring-2 focus:ring-sakr-red bg-zinc-50 resize-none font-medium"></textarea>
+            </div>
+
+            <!-- Full Description Tabs -->
+            <div>
+              <div class="flex items-center justify-between border-b border-sakr-border pb-2.5 mb-2.5">
+                <label class="text-xs font-black uppercase tracking-wider text-sakr-black">Full Description (HTML & Highlights)</label>
+                <div class="flex space-x-1">
+                  <button id="tabDescPreviewBtn" onclick="switchDescTab('preview')" class="text-xs px-3 py-1 font-bold rounded-lg bg-sakr-red text-white">Preview</button>
+                  <button id="tabDescHtmlBtn" onclick="switchDescTab('html')" class="text-xs px-3 py-1 font-bold rounded-lg text-sakr-gray hover:bg-zinc-100">HTML Source</button>
+                </div>
+              </div>
+
+              <!-- Tab: Preview -->
+              <div id="tabDescPreview" class="prose prose-sm max-w-none text-xs text-sakr-black bg-zinc-50 p-4 rounded-xl border border-sakr-border max-h-64 overflow-y-auto">
+                <!-- Rendered preview -->
+              </div>
+
+              <!-- Tab: HTML Code -->
+              <div id="tabDescHtml" class="hidden">
+                <textarea id="fieldFullDescriptionHtml" rows="8" class="w-full font-mono text-xs text-sakr-black p-3.5 rounded-xl border border-sakr-border focus:ring-2 focus:ring-sakr-red bg-zinc-50"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search Engine Optimization (SEO) & Google SERP Simulator Card -->
+          <div class="bg-white rounded-2xl border border-sakr-border shadow-sm p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-black text-sakr-black uppercase tracking-tight flex items-center gap-1.5">
+                <i data-lucide="globe" class="w-4 h-4 text-sakr-red"></i> Search Engine Optimization (SEO & SERP Preview)
+              </h3>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-zinc-100 text-sakr-black border border-sakr-border uppercase">Yoast / RankMath Ready</span>
+            </div>
+
+            <!-- Live Google SERP Preview Box -->
+            <div class="p-4 bg-zinc-50 rounded-xl border border-sakr-border space-y-1">
+              <div class="text-[11px] text-zinc-500 flex items-center gap-1.5 font-mono">
+                <span class="w-3.5 h-3.5 rounded-full bg-sakr-red/20 text-sakr-red flex items-center justify-center text-[9px] font-bold">S</span>
+                <span>sakrbuildingmaterials.com</span> &rsaquo; <span id="serpSlugPreview" class="text-zinc-600">product-slug</span>
+              </div>
+              <div id="serpTitlePreview" class="text-blue-700 text-sm font-semibold hover:underline cursor-pointer">
+                Product Title | SAKR Building Materials
+              </div>
+              <div id="serpDescPreview" class="text-xs text-zinc-600 leading-relaxed">
+                SEO Meta description preview will show here...
+              </div>
+            </div>
+
+            <!-- SEO Input Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[11px] font-bold text-sakr-gray uppercase">SEO Meta Title</label>
+                  <span id="metaTitleCount" class="text-[10px] font-mono text-zinc-500">0/60</span>
+                </div>
+                <input type="text" id="fieldMetaTitle" oninput="updateSerpPreview()" class="w-full text-xs font-bold px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">URL Slug (Permlink)</label>
+                <input type="text" id="fieldSlug" oninput="updateSerpPreview()" class="w-full text-xs font-mono px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">Focus Search Keyword</label>
+                <input type="text" id="fieldFocusKw" class="w-full text-xs font-bold px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50" placeholder="e.g. Bosch GSB 18V-50 Drill">
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[11px] font-bold text-sakr-gray uppercase">SEO Meta Description</label>
+                  <span id="metaDescCount" class="text-[10px] font-mono text-zinc-500">0/155</span>
+                </div>
+                <textarea id="fieldMetaDesc" rows="2" oninput="updateSerpPreview()" class="w-full text-xs text-sakr-black px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50 resize-none font-medium"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Structured Technical Specifications Table Editor -->
+          <div class="bg-white rounded-2xl border border-sakr-border shadow-sm p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-black text-sakr-black uppercase tracking-tight flex items-center gap-1.5">
+                  <i data-lucide="sliders" class="w-4 h-4 text-sakr-red"></i> Technical Specifications (WooCommerce Attributes)
+                </h3>
+                <p class="text-xs text-sakr-gray">Automatically mapped into WooCommerce custom product attributes</p>
+              </div>
+              <button onclick="addSpecificationRow()" class="px-3 py-1.5 bg-sakr-red text-white text-xs font-bold rounded-xl transition hover:bg-sakr-redDark flex items-center gap-1 shadow-sm">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Attribute
+              </button>
+            </div>
+
+            <!-- Dynamic Specs Table -->
+            <div class="overflow-x-auto rounded-xl border border-sakr-border">
+              <table class="specs-table" id="specsEditorTable">
+                <thead>
+                  <tr>
+                    <th class="w-5/12">Specification Name</th>
+                    <th class="w-6/12">Specification Value</th>
+                    <th class="w-1/12 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="specsTableBody">
+                  <!-- Dynamically populated rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Settings Modal (White & Black Theme) -->
+  <div id="settingsModal" class="hidden fixed inset-0 bg-sakr-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-sakr-border relative animate-in fade-in zoom-in-95">
+      <button onclick="closeSettingsModal()" class="absolute top-4 right-4 text-sakr-gray hover:text-sakr-black">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center space-x-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-sakr-black text-sakr-red flex items-center justify-center border border-zinc-800">
+          <i data-lucide="key" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-base font-black text-sakr-black uppercase tracking-tight">API & Integration Settings</h2>
+          <p class="text-xs text-sakr-gray">Credentials are stored locally in your browser</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Gemini API Key -->
+        <div>
+          <label class="block text-xs font-black uppercase tracking-wider text-sakr-black mb-1">Gemini API Key (Google AI Studio)</label>
+          <input type="password" id="inputGeminiApiKey" placeholder="AIzaSy..." class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-sakr-border focus:ring-2 focus:ring-sakr-red bg-zinc-50">
+          <p class="text-[11px] text-sakr-gray mt-1">Get your free API key at <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-sakr-red font-bold hover:underline">aistudio.google.com</a></p>
+        </div>
+
+        <!-- Serper Image API Key -->
+        <div>
+          <label class="block text-xs font-black uppercase tracking-wider text-sakr-black mb-1">Serper.dev API Key (Google Studio Images - Optional)</label>
+          <input type="password" id="inputSerperApiKey" placeholder="Optional Serper API key..." class="w-full text-xs px-3.5 py-2.5 rounded-xl border border-sakr-border focus:ring-2 focus:ring-sakr-red bg-zinc-50">
+        </div>
+
+        <!-- WooCommerce REST API -->
+        <div class="pt-3 border-t border-sakr-border">
+          <h3 class="text-xs font-black uppercase tracking-wider text-sakr-black mb-3 flex items-center gap-1.5">
+            <i data-lucide="shopping-bag" class="w-4 h-4 text-sakr-red"></i> WooCommerce Store REST API
+          </h3>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">Store Base URL</label>
+              <input type="text" id="inputWcUrl" placeholder="https://sakrbuildingmaterials.com" class="w-full text-xs px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">Consumer Key</label>
+                <input type="text" id="inputWcKey" placeholder="ck_..." class="w-full text-xs px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-sakr-gray mb-1 uppercase">Consumer Secret</label>
+                <input type="password" id="inputWcSecret" placeholder="cs_..." class="w-full text-xs px-3 py-2 rounded-xl border border-sakr-border focus:ring-1 focus:ring-sakr-red bg-zinc-50">
+              </div>
+            </div>
+            <button onclick="testWcConnection()" class="text-xs px-3.5 py-2 bg-zinc-100 hover:bg-sakr-red hover:text-white font-bold rounded-xl text-sakr-black transition flex items-center gap-1.5">
+              <i data-lucide="activity" class="w-3.5 h-3.5"></i> Test WooCommerce Connection
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end space-x-2">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 text-xs font-bold text-sakr-gray hover:bg-zinc-100 rounded-xl transition">
+          Cancel
+        </button>
+        <button onclick="saveSettings()" class="px-5 py-2 text-xs font-black btn-sakr-red rounded-xl uppercase tracking-wider shadow">
+          Save Settings
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- API Bill Estimator Modal (White & Red Theme) -->
+  <div id="costModal" class="hidden fixed inset-0 bg-sakr-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-sakr-border relative">
+      <button onclick="closeCostCalculator()" class="absolute top-4 right-4 text-sakr-gray hover:text-sakr-black">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="flex items-center space-x-3 mb-4">
+        <div class="w-10 h-10 rounded-xl bg-sakr-red text-white flex items-center justify-center shadow-md">
+          <i data-lucide="calculator" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="text-base font-black text-sakr-black uppercase tracking-tight">SAKR Building Materials API Bill Simulator</h2>
+          <p class="text-xs text-sakr-gray">Gemini 3.6 Flash + Image Search cost analysis</p>
+        </div>
+      </div>
+
+      <div class="bg-zinc-50 p-4 rounded-xl border border-sakr-border mb-5">
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-bold text-sakr-black uppercase">Daily Product Ingestion Volume:</label>
+          <span class="text-sm font-black text-sakr-red" id="calcVolumeDisplay">200 products / day</span>
+        </div>
+        <input type="range" id="calcVolumeSlider" min="10" max="1000" step="10" value="200" oninput="updateCostCalculation()" class="w-full accent-red-600 cursor-pointer">
+      </div>
+
+      <div class="grid grid-cols-3 gap-3 text-center mb-5">
+        <div class="bg-zinc-50 border border-sakr-border p-3.5 rounded-xl">
+          <div class="text-[11px] font-black uppercase text-sakr-gray">Daily Bill</div>
+          <div class="text-lg font-black text-sakr-black mt-1" id="calcDailyTotal">$1.48</div>
+          <div class="text-[10px] text-sakr-gray">Gemini: $0.48 | Search: $1.00</div>
+        </div>
+        <div class="bg-red-50 border border-red-200 p-3.5 rounded-xl">
+          <div class="text-[11px] font-black uppercase text-sakr-red">Monthly Bill (30d)</div>
+          <div class="text-lg font-black text-sakr-redDark mt-1" id="calcMonthlyTotal">$44.40</div>
+          <div class="text-[10px] text-sakr-red">30,000 products</div>
+        </div>
+        <div class="bg-zinc-900 border border-zinc-800 text-white p-3.5 rounded-xl">
+          <div class="text-[11px] font-black uppercase text-zinc-400">Annual Total</div>
+          <div class="text-lg font-black text-white mt-1" id="calcAnnualTotal">$540.20</div>
+          <div class="text-[10px] text-zinc-400">365,000 products</div>
+        </div>
+      </div>
+
+      <div class="text-xs text-sakr-gray space-y-1.5 border-t border-sakr-border pt-3">
+        <div class="flex justify-between">
+          <span class="font-bold text-sakr-black">Cost per product entry:</span>
+          <span class="font-black text-sakr-red">~$0.00148 USD</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Gemini 3.6 Flash token rate:</span>
+          <span class="font-semibold text-sakr-black">$0.10/1M input • $0.40/1M output</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Image Search API (Serper):</span>
+          <span class="font-semibold text-sakr-black">$1.00 per 1,000 queries</span>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeCostCalculator()" class="px-5 py-2 text-xs font-black bg-sakr-black text-white rounded-xl hover:bg-sakr-charcoal transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2"></div>
+
+  <!-- SAKR Brand Footer -->
+  <footer class="bg-white border-t border-sakr-border py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-sakr-gray">
+      <div class="flex items-center space-x-2.5">
+        <img src="/sakr.webp" alt="SAKR" class="h-6 w-auto object-contain">
+        <span class="font-black text-sakr-black uppercase">SAKR BUILDING MATERIALS</span>
+        <span>•</span>
+        <span>AI Catalog Automation System</span>
+      </div>
+      <div>
+        Powered by <strong class="text-sakr-black">Google Gemini 3.6 Flash</strong> & WooCommerce REST API
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

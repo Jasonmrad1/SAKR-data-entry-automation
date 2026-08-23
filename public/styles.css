@@ -1,0 +1,115 @@
+/* SAKR Building Materials - Official Brand Theme (White, Red, Black) */
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+  --sakr-red: #dc2626;
+  --sakr-red-dark: #b91c1c;
+  --sakr-red-hover: #ef4444;
+  --sakr-red-light: #fef2f2;
+  --sakr-black: #09090b;
+  --sakr-charcoal: #18181b;
+  --sakr-slate: #27272a;
+  --sakr-gray: #71717a;
+  --sakr-border: #e4e4e7;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #fcfcfd;
+  color: #09090b;
+}
+
+/* SAKR Red Gradient and Buttons */
+.btn-sakr-red {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  color: #ffffff;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px 0 rgba(220, 38, 38, 0.35);
+}
+
+.btn-sakr-red:hover {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  box-shadow: 0 6px 20px 0 rgba(220, 38, 38, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-sakr-black {
+  background-color: #09090b;
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.btn-sakr-black:hover {
+  background-color: #18181b;
+  border-color: #dc2626;
+}
+
+/* SAKR Industrial Card */
+.sakr-card {
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+}
+
+.sakr-card-dark {
+  background: linear-gradient(145deg, #09090b 0%, #18181b 100%);
+  border: 1px solid #27272a;
+  color: #ffffff;
+}
+
+/* Active Dropzone */
+.dropzone-active {
+  border-color: #dc2626 !important;
+  background-color: rgba(220, 38, 38, 0.04) !important;
+}
+
+/* Industrial Specifications Table */
+.specs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.specs-table th, .specs-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.specs-table tr:nth-child(even) {
+  background-color: #fafafa;
+}
+
+.specs-table tr:hover {
+  background-color: #fef2f2;
+}
+
+.specs-table th {
+  background-color: #f4f4f5;
+  font-weight: 700;
+  text-align: left;
+  color: #09090b;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f4f4f5;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #dc2626;
+}
+
+/* Glow Effects */
+.sakr-glow-red {
+  box-shadow: 0 0 25px -5px rgba(220, 38, 38, 0.3);
+}
