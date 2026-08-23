@@ -98,6 +98,7 @@ const server = http.createServer(async (req, res) => {
       const body = await parseJsonBody(req);
       const result = await analyzeProductWithGemini({
         apiKey: body.apiKey || process.env.GEMINI_API_KEY,
+        serperApiKey: body.serperApiKey || process.env.SERPER_API_KEY,
         imageBase64: body.imageBase64,
         imageMimeType: body.imageMimeType,
         promptText: body.promptText,
